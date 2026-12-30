@@ -1,14 +1,21 @@
+import typography from '@tailwindcss/typography'
+
 export default {
   content: [
     './app/components/**/*.{js,vue,ts}',
     './app/layouts/**/*.vue',
     './app/pages/**/*.vue',
     './app/plugins/**/*.{js,ts}',
-    './app/app.vue'
+    './app/app.vue',
+    './app/error.vue'
   ],
   theme: {
     extend: {
       colors: {
+        ink: 'rgb(var(--ink) / <alpha-value>)',
+        paper: 'rgb(var(--paper) / <alpha-value>)',
+        tide: 'rgb(var(--tide) / <alpha-value>)',
+        tangerine: '#ed6a32',
         'fish-blue': {
           50: '#f0f5f7',
           100: '#dae6eb',
@@ -51,6 +58,6 @@ export default {
     },
   },
   plugins: [
-    require('@tailwindcss/typography'),
+    typography,
   ],
 }
