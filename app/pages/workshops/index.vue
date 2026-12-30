@@ -5,7 +5,7 @@ const title = 'Workshops | Fundamentals of Software Engineering'
 const description = 'Practice reading code, testing changes, and reviewing AI-generated code with labs and slides from Nate Schutta and Dan Vega’s workshops and talks.'
 const url = 'https://fundamentalsofswe.com/workshops'
 useSeoMeta({
-  title, description, ogTitle: title, ogDescription: description, ogUrl: url, ogType: 'website'
+  title, description, ogTitle: title, ogDescription: description, ogImageAlt: title, twitterImageAlt: title, ogType: 'website'
 })
 useHead({ link: [{ rel: 'canonical', href: url }] })
 

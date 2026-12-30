@@ -13,7 +13,7 @@ const url = 'https://fundamentalsofswe.com' + path
 
 useSeoMeta({
   title: post.title + ' | FOSE Blog', description: post.description, ogTitle: post.title,
-  ogDescription: post.description, ogUrl: url, ogType: 'article',
+  ogDescription: post.description, ogImageAlt: post.title, twitterImageAlt: post.title, ogType: 'article',
   articlePublishedTime: post.publishedAt, articleAuthor: getAuthorBySlug(post.author)?.name
 })
 useHead({ link: [{ rel: 'canonical', href: url }] })

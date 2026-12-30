@@ -22,7 +22,7 @@ const url = 'https://fundamentalsofswe.com/book'
 const title = 'Fundamentals of Software Engineering | Chapter Guide'
 const description = 'Explore all 15 chapters of the O’Reilly book by Nathaniel Schutta and Dan Vega. Find exercises, reading paths, chapter resources, and podcast episodes.'
 useSeoMeta({
-  title, description, ogUrl: url, ogTitle: title, ogDescription: description, ogType: 'book'
+  title, description, ogImageAlt: title, twitterImageAlt: title, ogTitle: title, ogDescription: description, ogType: 'book'
 })
 useHead({ link: [{ rel: 'canonical', href: url }] })
 useBookSchema()
@@ -49,6 +49,7 @@ useBookSchema()
           <BookLinks class="mt-7" />
           <div class="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm font-bold text-tide">
             <a href="#chapters" class="hover:underline">Chapter guide ↓</a>
+            <NuxtLink to="/blog/korean-and-portuguese-editions#editions" class="hover:underline">Korean and Portuguese editions →</NuxtLink>
             <NuxtLink to="/#testimonials" class="hover:underline">Read reviews →</NuxtLink>
           </div>
         </div>

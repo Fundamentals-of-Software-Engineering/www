@@ -13,7 +13,7 @@ const title = event + ' | ' + workshop.title
 const url = 'https://fundamentalsofswe.com/workshops/' + props.slug
 useSeoMeta({
   title, description: workshop.description, ogTitle: title, ogDescription: workshop.description,
-  ogUrl: url, ogType: 'website'
+  ogImageAlt: title, twitterImageAlt: title, ogType: 'website'
 })
 useHead({ link: [{ rel: 'canonical', href: url }] })
 useStructuredData({

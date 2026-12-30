@@ -44,7 +44,7 @@ const title = 'FOSE Podcast | Fundamentals of Software Engineering'
 const description = 'Watch or listen to Nate Schutta and Dan Vega on software architecture, working with AI, and growing as an engineer.'
 const siteUrl = 'https://fundamentalsofswe.com'
 useSeoMeta({
-  title, description, ogTitle: title, ogDescription: description, ogUrl: siteUrl + '/podcast',
+  title, description, ogTitle: title, ogDescription: description, ogImageAlt: title, twitterImageAlt: title,
   ogType: 'website'
 })
 useHead({

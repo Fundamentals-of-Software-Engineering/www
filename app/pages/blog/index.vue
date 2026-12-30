@@ -5,7 +5,7 @@ const url = 'https://fundamentalsofswe.com/blog'
 const title = 'Blog | Fundamentals of Software Engineering'
 const description = 'Notes from Nate Schutta and Dan Vega on reading code, working on a team, and writing Fundamentals of Software Engineering.'
 useSeoMeta({
-  title, description, ogTitle: title, ogDescription: description, ogUrl: url, ogType: 'website'
+  title, description, ogTitle: title, ogDescription: description, ogImageAlt: title, twitterImageAlt: title, ogType: 'website'
 })
 useHead({ link: [{ rel: 'canonical', href: url }] })
 </script>

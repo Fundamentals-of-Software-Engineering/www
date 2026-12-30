@@ -41,7 +41,12 @@ const sections = [
       </div>
       <div class="flex flex-wrap items-center justify-between gap-4 border-t border-paper/20 py-6 text-sm text-paper/80">
         <p>© {{ new Date().getFullYear() }} Fundamentals of Software Engineering</p>
-        <a href="#top" class="font-bold hover:text-paper">Back to top ↑</a>
+        <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
+          <a href="https://pressworks.dev/" class="py-0.5 hover:text-[#8fd9ca]">
+            Theme by <span class="font-semibold underline underline-offset-4">Pressworks</span>
+          </a>
+          <a href="#top" class="font-bold hover:text-paper">Back to top ↑</a>
+        </div>
       </div>
     </div>
   </footer>

@@ -7,7 +7,7 @@ const url = 'https://fundamentalsofswe.com/authors'
 
 useSeoMeta({
   title, description, ogTitle: title, ogDescription: description,
-  ogUrl: url, ogType: 'website', twitterTitle: title,
+  ogImageAlt: title, twitterImageAlt: title, ogType: 'website', twitterTitle: title,
   twitterDescription: description
 })
 useHead({ link: [{ rel: 'canonical', href: url }] })

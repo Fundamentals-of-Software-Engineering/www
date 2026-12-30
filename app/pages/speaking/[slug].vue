@@ -15,7 +15,7 @@ const related = chapters.filter(chapter => talk.chapters.includes(chapter.number
 const url = 'https://fundamentalsofswe.com' + path
 useSeoMeta({
   title: talk.title + ' | Speaking', description: talk.description, ogTitle: talk.title,
-  ogDescription: talk.description, ogUrl: url, ogType: 'website'
+  ogDescription: talk.description, ogImageAlt: talk.title, twitterImageAlt: talk.title, ogType: 'website'
 })
 useHead({ link: [{ rel: 'canonical', href: url }] })
 </script>

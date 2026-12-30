@@ -12,7 +12,7 @@ const url = 'https://fundamentalsofswe.com/speaking'
 const title = 'Speaking | Fundamentals of Software Engineering'
 const description = 'Find Nate Schutta and Dan Vega’s upcoming conferences, watch their talks, and explore slides and workshop labs.'
 useSeoMeta({
-  title, description, ogTitle: title, ogDescription: description, ogUrl: url, ogType: 'website'
+  title, description, ogTitle: title, ogDescription: description, ogImageAlt: title, twitterImageAlt: title, ogType: 'website'
 })
 useHead({ link: [{ rel: 'canonical', href: url }] })
 useEventSchema(upcoming, topics.value ?? [])

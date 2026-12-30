@@ -3,7 +3,7 @@ title: What should software engineers learn in 2027?
 description: You’ve got a few hours a week to get better at your job. How much of that time should go to AI tools, and what’s still worth learning the hard way?
 publishedAt: 2026-12-30
 author: dan-vega
-published: true
+published: false
 category: Career development
 ---
 

@@ -1,7 +1,7 @@
 import { queryCollection } from '@nuxt/content/server'
 import { XMLBuilder } from 'fast-xml-parser'
 
-export default defineCachedEventHandler(async event => {
+export default defineEventHandler(async event => {
   const posts = await queryCollection(event, 'blog')
     .where('published', '=', true)
     .select('title', 'description', 'path', 'publishedAt')
@@ -9,6 +9,7 @@ export default defineCachedEventHandler(async event => {
 
   const site = useRuntimeConfig(event).public.siteUrl
   setHeader(event, 'Content-Type', 'application/rss+xml; charset=utf-8')
+  setHeader(event, 'Cache-Control', 'public, max-age=60, s-maxage=900')
   const xml = new XMLBuilder({ ignoreAttributes: false })
   return '<?xml version="1.0" encoding="UTF-8"?>' + xml.build({
     rss: {
@@ -28,4 +29,4 @@ export default defineCachedEventHandler(async event => {
       }
     }
   })
-}, { maxAge: 900 })
+})

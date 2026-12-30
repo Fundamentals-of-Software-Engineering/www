@@ -11,6 +11,7 @@ export default defineNuxtConfig({
   runtimeConfig: {
     public: {
       siteUrl,
+      shareOrigin: isPreview && process.env.DEPLOY_PRIME_URL || siteUrl,
       countEvents: process.env.CONTEXT === 'production'
     },
     transistorApiKey: process.env.TRANSISTOR_API_KEY,
@@ -33,7 +34,7 @@ export default defineNuxtConfig({
   },
 
   tailwindcss: {
-    cssPath: '~/assets/css/tailwind.css',
+    cssPath: '~~/themes/pressworks/theme.css',
     configPath: 'tailwind.config.js'
   },
 
@@ -51,7 +52,9 @@ export default defineNuxtConfig({
         { charset: 'utf-8' }
       ],
       link: [
-        { rel: 'icon', type: 'image/svg+xml', href: '/images/fose-mark.svg?v=3' }
+        { rel: 'icon', sizes: '16x16 32x32 48x48 64x64', href: '/favicon.ico?v=4' },
+        { rel: 'icon', type: 'image/svg+xml', sizes: 'any', href: '/favicon.svg?v=4' },
+        { rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon.png' }
       ],
       htmlAttrs: {
         lang: 'en',
@@ -78,6 +81,8 @@ export default defineNuxtConfig({
     externals: { inline: ['sanitize-html', 'htmlparser2'] },
     experimental: { wasm: true },
     serverAssets: [
+      { baseName: 'editions', dir: '../public/images/editions', pattern: '*.jpg' },
+      { baseName: 'cover', dir: '../public/images', pattern: 'fose_cover_final.jpg' },
       { baseName: 'cards', dir: '../node_modules/@expo-google-fonts/lora/700Bold', pattern: '*.ttf' }
     ],
     compressPublicAssets: !process.env.NETLIFY && { gzip: true, brotli: false },
@@ -124,8 +129,8 @@ export default defineNuxtConfig({
   },
 
   sitemap: {
-    hostname: siteUrl,
-    gzip: true,
-    exclude: []
+    // The default Content source also lists unpublished posts and unlisted solo talks.
+    excludeAppSources: ['@nuxt/content@v3:urls'],
+    sources: ['/api/__sitemap__/content', '/api/__sitemap__/episodes']
   }
 })

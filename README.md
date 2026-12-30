@@ -57,13 +57,13 @@ Spring developer advocate with over 20 years of software development experience.
 
 The site uses Nuxt 4, Vue 3, Tailwind CSS, and Pinia. Nuxt Content indexes Markdown posts in SQLite. Nitro serves the podcast API.
 
-Run `npm ci` and then `npm run dev` for a local preview. Use `npm run build` for production.
+Use `nvm install` to select the version in `.nvmrc`. Run `npm ci` and then `npm run dev` for a local preview. Use `npm run build` for production.
 
 The archive works without credentials using the [public Transistor feed](https://feeds.transistor.fm/fundamentals-of-software-engineering). With `TRANSISTOR_API_KEY` and `TRANSISTOR_SHOW_ID` configured, it prefers the Transistor API and falls back to RSS. Both episode routes share a 15-minute cache.
 
 New episodes appear automatically. The Watch button uses the Transistor video URL or the YouTube link in the RSS feed’s `podcast:contentLink`. If a video is missing from the feed, add its YouTube ID to the episode in `server/lib/podcast.ts` alongside the optional summary, topic, and custom slug. Episodes without a video keep their audio controls.
 
-To check parsing on Node 22.12, run `node --experimental-strip-types --test tests/podcast.test.mjs`.
+To check parsing on Node 22, run `node --experimental-strip-types --test tests/podcast.test.mjs`.
 
 The homepage keeps the book reviewers’ endorsements in `app/pages/index.vue`. The separate reader excerpts and source links are curated in `app/components/Testimonials.vue`.
 
@@ -78,6 +78,12 @@ The existing lab guides and Porto keynote come from `app/data/workshops.ts` and 
 ## Blog
 
 Add a Markdown file under `content/blog/` with `title`, `description`, `author` (a slug from `app/data/authors.js`), `publishedAt` (YYYY-MM-DD), and `published`. The optional `category` appears above the post in the archive. The blog features the newest published article, using the path as a tie-breaker for posts on the same day.
+
+Keep drafts under `drafts/blog/` outside Nuxt Content. Move them into `content/blog/` and set `published: true` to publish.
+
+## Theme and search
+
+[Pressworks](themes/pressworks/README.md) provides the shared Tailwind preset and styles. The production sitemap at `/sitemap.xml` combines the public page routes, published blog articles, joint talks and podcast episodes. Keep the Google verification HTML file in `public/` so Search Console can reconfirm ownership.
 
 ## Review and release
 

@@ -33,4 +33,6 @@ The fish stays. It belongs on the cover. For the site, we put a pair of code bra
 
 My favorite addition is small enough to fit on the [workshops page](/workshops). It’s a code review you can do before your coffee gets cold. Read the requirement, make the call, and see if you caught the edge case.
 
-If you’re wondering what to focus on next, here’s [how I’d choose what to learn in 2027](/blog/one-pull-request-a-week). See you in the new year.
+And if you’ve been looking for the book in another language, [take a look at the Korean and Brazilian Portuguese editions](/blog/korean-and-portuguese-editions). Same fish, two new covers.
+
+See you in 2027!

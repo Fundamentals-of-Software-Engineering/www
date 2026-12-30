@@ -87,7 +87,7 @@ useSeoMeta({
   description,
   ogTitle: title,
   ogDescription: description,
-  ogUrl: siteUrl,
+  ogImageAlt: title, twitterImageAlt: title,
   ogType: 'website',
   twitterTitle: 'Fundamentals of Software Engineering',
   twitterDescription: description

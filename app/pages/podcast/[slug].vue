@@ -13,7 +13,7 @@ const url = 'https://fundamentalsofswe.com/podcast/' + episode.value.slug
 const title = episode.value.shortTitle + ' | FOSE Podcast'
 useSeoMeta({
   title, description: episode.value.summary, ogTitle: title, ogDescription: episode.value.summary,
-  ogUrl: url, ogType: 'article',
+  ogImageAlt: title, twitterImageAlt: title, ogType: 'article',
   articlePublishedTime: episode.value.publishedAt
 })
 useHead({ link: [{ rel: 'canonical', href: url }] })

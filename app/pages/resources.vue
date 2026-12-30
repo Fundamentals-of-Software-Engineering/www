@@ -5,7 +5,7 @@ import { collections } from '~/data/resources'
 const title = 'Resources | Fundamentals of Software Engineering'
 const description = 'Books, tools, articles, and hands-on labs to explore alongside each part of Fundamentals of Software Engineering.'
 const url = 'https://fundamentalsofswe.com/resources'
-useSeoMeta({ title, description, ogTitle: title, ogDescription: description, ogUrl: url, ogType: 'website' })
+useSeoMeta({ title, description, ogTitle: title, ogDescription: description, ogImageAlt: title, twitterImageAlt: title, ogType: 'website' })
 useHead({ link: [{ rel: 'canonical', href: url }] })
 </script>
 
