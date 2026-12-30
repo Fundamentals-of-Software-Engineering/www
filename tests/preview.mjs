@@ -22,12 +22,18 @@ const pages = {
   '/workshops/qcon-sf-2026': 'Event',
   '/podcast': 'PodcastSeries',
   '/podcast/hello-fundamentals': 'PodcastEpisode',
+  '/blog': null,
   '/blog/one-pull-request-a-week': null
 }
 for (const [path, schema] of Object.entries(pages)) {
   const html = await (await get(path, 'text/html')).text()
   assert.match(html, /role="switch"/)
   assert.match(html, /<footer\b/)
+  if (path === '/blog') {
+    for (const slug of ['a-new-home-for-the-fundamentals', 'one-pull-request-a-week', 'hello-fundamentals-of-swe']) {
+      assert.ok(html.includes('href="/blog/' + slug + '"'), 'Missing post ' + slug)
+    }
+  }
   if (schema) {
     const entries = [...html.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>(.*?)<\/script>/gs)]
       .flatMap(([, value]) => JSON.parse(value))

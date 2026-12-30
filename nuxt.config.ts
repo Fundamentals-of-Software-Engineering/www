@@ -74,6 +74,8 @@ export default defineNuxtConfig({
   },
 
   nitro: {
+    // Bundle the CommonJS sanitizer with its ESM parser for Netlify Functions.
+    externals: { inline: ['sanitize-html', 'htmlparser2'] },
     experimental: { wasm: true },
     serverAssets: [
       { baseName: 'cards', dir: '../node_modules/@expo-google-fonts/lora/700Bold', pattern: '*.ttf' }
