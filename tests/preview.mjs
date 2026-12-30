@@ -29,7 +29,8 @@ for (const [path, schema] of Object.entries(pages)) {
   const html = await (await get(path, 'text/html')).text()
   assert.match(html, /role="switch"/)
   assert.match(html, /<footer\b/)
-  assert.ok(html.includes('href="https://pressworks.dev/"'))
+  const footer = html.match(/<footer\b[^>]*>(.*?)<\/footer>/s)?.[1] ?? ''
+  assert.ok(footer.includes('href="https://pressworks.dev/templates/open-pages"'), path + ' theme link')
   if (path === '/blog/korean-and-portuguese-editions') {
     for (const cover of ['ko', 'pt-br']) {
       assert.ok(html.includes('src="/images/editions/' + cover + '.jpg"'), 'Missing cover ' + cover)
