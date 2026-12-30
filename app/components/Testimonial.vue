@@ -1,43 +1,35 @@
-<template>
-  <section :id="id" :aria-labelledby="`${id}-title`" class="scroll-mt-14 py-16 sm:scroll-mt-32 sm:py-20 lg:py-32">
-    <Container>
-      <figure class="mx-auto grid max-w-2xl grid-cols-1 items-center gap-x-12 gap-y-8 lg:max-w-none lg:grid-cols-2 lg:gap-y-0">
-        <div class="relative h-96 overflow-hidden rounded-2xl bg-slate-100 lg:row-span-2">
-          <NuxtImg
-            :src="author.image"
-            :alt="author.name"
-            class="absolute inset-0 h-full w-full object-cover"
-            width="600"
-            height="600"
-            format="webp"
-          />
-        </div>
-        <div class="lg:row-end-1">
-          <div class="flex gap-1 text-fish-blue-600">
-            <StarRating />
-          </div>
-          <blockquote class="mt-4 text-xl font-medium leading-8 text-slate-900">
-            <slot />
-          </blockquote>
-        </div>
-        <figcaption class="text-sm lg:row-end-2 lg:mt-8">
-          <div class="font-semibold text-slate-900">{{ author.name }}</div>
-          <div class="mt-1 text-slate-600">{{ author.role }}</div>
-        </figcaption>
-      </figure>
-    </Container>
-  </section>
-</template>
-
-<script setup>
-defineProps({
-  id: {
-    type: String,
-    required: true
-  },
-  author: {
-    type: Object,
-    required: true
-  }
-})
+<script setup lang="ts">
+defineProps<{
+  id: string
+  author: { name: string; role: string; image: string }
+  excerpt: string
+}>()
 </script>
+
+<template>
+  <figure :id="id" class="scroll-mt-28 border-t border-paper/25 pt-6">
+    <details class="group peer">
+      <summary class="flex cursor-pointer list-none items-center gap-4 rounded-lg focus-visible:outline-offset-4 lg:gap-5 [&::-webkit-details-marker]:hidden">
+        <NuxtImg :src="author.image" alt="" class="size-16 shrink-0 rounded-full object-cover lg:size-20"
+          width="160" height="160" format="webp" loading="lazy" />
+        <span class="flex-1">
+          <strong class="block text-xl leading-tight tracking-tight lg:text-2xl">{{ author.name }}</strong>
+          <span class="mt-1 block text-sm leading-5 text-paper/75">{{ author.role }}</span>
+        </span>
+        <span class="grid size-10 shrink-0 place-items-center rounded-full border border-paper/30 text-[#ffad70] transition-colors group-hover:border-[#ffad70] group-open:border-[#ffad70]">
+          <span class="sr-only">Full review</span>
+          <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M4 12h16" />
+            <path class="group-open:hidden" d="M12 4v16" />
+          </svg>
+        </span>
+      </summary>
+      <blockquote class="mt-5 text-lg leading-8 text-paper/95">
+        <slot />
+      </blockquote>
+    </details>
+    <blockquote class="mt-5 text-pretty font-serif text-2xl leading-snug tracking-tight peer-open:hidden lg:text-[1.7rem]">
+      <span class="text-[#ffad70]">“</span>{{ excerpt }}<span class="text-[#ffad70]">”</span>
+    </blockquote>
+  </figure>
+</template>

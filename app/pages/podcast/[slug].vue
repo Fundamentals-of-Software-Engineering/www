@@ -1,104 +1,70 @@
-<template>
-  <article v-if="episode" class="py-16 lg:py-36">
-    <Container>
-      <header class="flex flex-col">
-        <div class="flex flex-col items-start gap-4 md:flex-row md:items-center md:gap-6">
-          <button
-            @click="audioStore.toggle(getAudioEpisode())"
-            class="group relative flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-slate-700 hover:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-700 focus:ring-offset-4 md:h-18 md:w-18"
-            :aria-label="`${audioStore.currentEpisode?.id === episode.id && audioStore.isPlaying ? 'Pause' : 'Play'} episode ${episode.title}`"
-          >
-            <PauseIcon v-if="audioStore.currentEpisode?.id === episode.id && audioStore.isPlaying" class="h-7 w-7 fill-white group-active:fill-white/80 md:h-9 md:w-9" />
-            <PlayIcon v-else class="h-7 w-7 fill-white group-active:fill-white/80 md:h-9 md:w-9" />
-          </button>
-          <div class="flex flex-col">
-            <h1 class="mt-2 text-2xl font-bold text-slate-900 md:text-4xl">
-              {{ episode.title }}
-            </h1>
-            <time
-              :datetime="episode.publishedAt"
-              class="order-first font-mono text-sm text-slate-500 leading-7"
-            >
-              {{ episode.formattedDate }}
-            </time>
-          </div>
-        </div>
-        <p class="mt-3 text-lg font-medium text-slate-700 leading-8 md:ml-24">
-          {{ episode.summary }}
-        </p>
-      </header>
-
-      <hr class="my-12 border-gray-200" />
-
-      <!-- YouTube Video if available -->
-      <div v-if="episode.videoId" class="mt-8">
-        <h2 class="flex items-center font-mono text-sm font-medium text-slate-900 leading-7">
-          <span class="mr-3 h-3 w-1.5 rounded-r-full bg-cyan-200" />
-          Watch Episode
-        </h2>
-        <YouTubeEmbed
-          :video-id="episode.videoId"
-          :title="episode.title"
-          class-name="mt-6"
-        />
-      </div>
-
-      <!-- Show Notes -->
-      <div
-        class="prose mt-14 max-w-none prose-slate prose-headings:font-mono prose-headings:text-sm prose-headings:font-medium prose-headings:text-slate-900 prose-headings:leading-7 prose-h2:mt-12 prose-h2:flex prose-h2:items-center prose-h2:before:mr-3 prose-h2:before:h-3 prose-h2:before:w-1.5 prose-h2:before:rounded-r-full prose-h2:before:bg-cyan-200 prose-h2:nth-of-type(3n):before:bg-violet-200 prose-h2:nth-of-type(3n+2):before:bg-indigo-200 prose-p:leading-7 prose-ul:mt-6 prose-ul:list-['\2013\20'] prose-ul:pl-5 prose-li:leading-7"
-        v-html="episode.description"
-      />
-    </Container>
-  </article>
-</template>
-
 <script setup>
 import { useAudioStore } from '~/stores/audio'
 
-definePageMeta({
-  layout: 'podcast'
-})
-
-const audioStore = useAudioStore()
+definePageMeta({ layout: 'podcast' })
 const route = useRoute()
-const slug = route.params.slug
-const siteUrl = 'https://fundamentalsofswe.com'
-
-// Fetch episode from API
-const { data: episode, error } = await useFetch(`/api/episodes/${slug}`)
-
-if (error.value || !episode.value) {
-  throw createError({
-    statusCode: 404,
-    statusMessage: 'Episode not found'
-  })
+const player = useAudioStore()
+const { data: episode, error } = await useFetch('/api/episodes/' + encodeURIComponent(route.params.slug))
+if (!episode.value) {
+  const missing = error.value?.statusCode === 404
+  throw createError({ statusCode: missing ? 404 : 503, statusMessage: missing ? 'Episode not found' : 'Episode temporarily unavailable' })
 }
-
-// Map episode for audio store (needs id, title, audioUrl)
-const getAudioEpisode = () => ({
-  id: episode.value.id,
-  title: episode.value.title,
-  audioUrl: episode.value.audioUrl
-})
-
+const url = 'https://fundamentalsofswe.com/podcast/' + episode.value.slug
+const title = episode.value.shortTitle + ' | FOSE Podcast'
 useSeoMeta({
-  title: `${episode.value.title} - FOSE Podcast`,
-  description: episode.value.summary,
-  ogTitle: `${episode.value.title} - FOSE Podcast`,
-  ogDescription: episode.value.summary,
-  ogImage: `${siteUrl}/images/poster.jpg`,
-  ogUrl: `${siteUrl}/podcast/${episode.value.slug}`,
-  ogType: 'article',
-  articlePublishedTime: episode.value.publishedAt,
-  twitterCard: 'summary_large_image',
-  twitterTitle: episode.value.title,
-  twitterDescription: episode.value.summary,
-  twitterImage: `${siteUrl}/images/poster.jpg`
+  title, description: episode.value.summary, ogTitle: title, ogDescription: episode.value.summary,
+  ogImageAlt: title, twitterImageAlt: title, ogType: 'article',
+  articlePublishedTime: episode.value.publishedAt
 })
-
-useHead({
-  link: [
-    { rel: 'canonical', href: `${siteUrl}/podcast/${episode.value.slug}` }
-  ]
+useHead({ link: [{ rel: 'canonical', href: url }] })
+const ep = episode.value
+useStructuredData({
+  '@type': 'PodcastEpisode', name: ep.shortTitle, description: ep.summary,
+  url, datePublished: ep.publishedAt, episodeNumber: ep.episodeNumber, duration: 'PT' + Math.round(ep.duration) + 'S',
+  associatedMedia: { '@type': 'AudioObject', contentUrl: ep.audioUrl },
+  partOfSeries: { '@type': 'PodcastSeries', name: 'FOSE Podcast', url: 'https://fundamentalsofswe.com/podcast' }
 })
 </script>
+
+<template>
+  <article v-if="episode">
+    <header class="bg-ink text-paper">
+      <div class="site-width grid items-center gap-8 py-10 sm:py-14 lg:gap-14" :class="{ 'lg:grid-cols-[1.2fr_1fr]': episode.videoId }">
+        <div class="intro-sequence">
+          <NuxtLink to="/podcast" class="inline-block font-bold text-orange-300 hover:underline">← All episodes</NuxtLink>
+          <p class="mt-8 text-sm font-semibold text-paper/80">
+            Episode {{ episode.episodeNumber }} · <time :datetime="episode.publishedAt">{{ episode.formattedDate }}</time> · {{ episode.topic }}
+          </p>
+          <h1 class="editorial mt-4 max-w-4xl text-balance text-4xl sm:text-5xl lg:text-6xl">{{ episode.shortTitle }}</h1>
+          <p class="mt-5 max-w-2xl text-pretty text-lg leading-7 text-paper/85">{{ episode.summary }}</p>
+          <div class="mt-6 flex flex-wrap items-center gap-6">
+            <EpisodeAudio :episode="episode" featured />
+            <SaveEpisode :episode="episode" dark />
+          </div>
+        </div>
+        <div v-if="episode.videoId" class="intro-feature">
+          <YouTubeEmbed :episode="episode" poster />
+        </div>
+      </div>
+    </header>
+    <div class="site-width grid items-start gap-10 py-12 lg:gap-16" :class="{ 'lg:grid-cols-[1fr_22rem]': episode.chapters.length }">
+      <div class="min-w-0 max-w-3xl">
+        <h2 class="editorial text-4xl">Show notes</h2>
+        <div class="prose mt-6 max-w-none break-words text-ink/85 prose-a:text-tide prose-strong:text-ink" v-html="episode.description" />
+      </div>
+      <aside v-if="episode.chapters.length" class="rounded-xl border border-ink/15 bg-white/40 px-5 py-6 max-lg:order-first">
+        <details :open="true">
+          <summary class="cursor-pointer text-xl font-bold">Chapters</summary>
+          <ol class="mt-4 max-h-[26rem] divide-y divide-ink/10 overflow-y-auto">
+            <li v-for="chapter in episode.chapters" :key="chapter.time">
+              <button class="flex w-full gap-3 py-3 pr-2 text-left text-sm hover:text-tide hover:underline" @click="player.play(episode, chapter.time)">
+                <span class="font-mono font-bold text-tide">{{ audioTime(chapter.time) }}</span>
+                {{ chapter.title }}
+              </button>
+            </li>
+          </ol>
+        </details>
+      </aside>
+    </div>
+  </article>
+</template>

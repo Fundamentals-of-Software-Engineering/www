@@ -1,83 +1,75 @@
+<script setup lang="ts">
+import { useAudioStore } from '~/stores/audio'
+
+const { state, toggle, seek, close } = useAudioStore()
+const track = computed(() => state.track)
+</script>
+
 <template>
-  <div v-if="audioStore.hasEpisode" class="flex items-center gap-6 bg-white/90 px-4 py-4 shadow-lg shadow-slate-200/80 ring-1 ring-slate-900/5 backdrop-blur-sm md:px-6">
-    <!-- Play/Pause Button -->
-    <button
-      type="button"
-      @click="togglePlayPause"
-      class="group relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-slate-700 hover:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-700 focus:ring-offset-2 md:h-14 md:w-14"
-      :aria-label="audioStore.isPlaying ? 'Pause' : 'Play'"
-    >
-      <PlayIcon v-if="!audioStore.isPlaying" class="h-5 w-5 fill-white group-active:fill-white/80 md:h-7 md:w-7" />
-      <PauseIcon v-else class="h-5 w-5 fill-white group-active:fill-white/80 md:h-7 md:w-7" />
-    </button>
-
-    <!-- Episode Info & Progress -->
-    <div class="flex-auto">
-      <div class="flex flex-wrap items-center justify-between gap-x-4">
-        <h2 class="truncate text-sm font-bold leading-6 text-slate-900 md:text-base">
-          {{ audioStore.currentEpisode.title }}
-        </h2>
-        <div class="flex items-center gap-4">
-          <span class="text-sm font-mono leading-6 text-slate-500">
-            {{ formatTime(audioStore.currentTime) }} / {{ formatTime(audioStore.duration) }}
-          </span>
+  <div v-if="track" class="player-space">
+    <section aria-label="Podcast player" class="fixed inset-x-0 bottom-0 z-40 bg-ink pb-[env(safe-area-inset-bottom)] text-white shadow-[0_-4px_24px_#0002]">
+      <div class="site-width flex flex-wrap items-center gap-x-3 gap-y-1 py-2 lg:flex-nowrap lg:gap-5 lg:py-4">
+        <NuxtLink :to="'/podcast/' + track.slug" class="flex min-w-0 flex-1 items-center gap-3 hover:underline lg:max-w-xs">
+          <img src="/images/podcast_cover.png" class="hidden size-12 rounded-md sm:block" alt="" />
+          <div class="min-w-0">
+            <p v-if="state.failed" role="alert" class="text-xs text-orange-200">Audio unavailable. Press play to retry.</p>
+            <p v-else class="text-xs font-semibold text-[#ffb17b]">{{ state.playing ? 'Now playing' : 'Paused' }}</p>
+            <p class="truncate text-sm font-semibold">{{ track.shortTitle }}</p>
+          </div>
+        </NuxtLink>
+        <div class="order-3 flex items-center gap-1 lg:order-none">
+          <button type="button" aria-label="Back 15 seconds" @click="seek(state.position - 15)">
+            <svg viewBox="0 0 32 32" class="size-8" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <path d="M11 1 6 6l5 5M6 6h11a12 12 0 1 1-12 12" />
+              <text x="17" y="22" text-anchor="middle" font-size="11" stroke="none" fill="currentColor">15</text>
+            </svg>
+          </button>
+          <button type="button" :aria-label="state.playing ? 'Pause' : 'Play'" @click="toggle(track)"
+            class="rounded-full bg-[#ffb17b] text-ink hover:bg-white">
+            <svg class="size-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path :d="state.playing ? 'M5 4h5v16H5zM14 4h5v16h-5z' : 'M5 3v18l16-9z'" />
+            </svg>
+          </button>
+          <button type="button" aria-label="Forward 30 seconds" @click="seek(state.position + 30)">
+            <svg viewBox="0 0 32 32" class="size-8" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <path d="M21 1l5 5-5 5M26 6H15a12 12 0 1 0 12 12" />
+              <text x="15" y="22" text-anchor="middle" font-size="11" stroke="none" fill="currentColor">30</text>
+            </svg>
+          </button>
         </div>
+        <div class="order-2 flex w-full items-center gap-3 text-xs tabular-nums lg:w-auto lg:order-none lg:flex-1 lg:min-w-0">
+          {{ audioTime(state.position) }}
+          <input type="range" aria-label="Playback position" min="0" :max="state.duration" :value="state.position"
+            :aria-valuetext="audioTime(state.position)" class="h-6 min-w-0 flex-1 cursor-pointer accent-[#ffb17b]"
+            @input="seek(($event.target as HTMLInputElement).valueAsNumber)" />
+          {{ audioTime(state.duration) }}
+        </div>
+        <div class="order-4 ml-auto flex items-center lg:order-none">
+          <select v-model.number="state.speed" aria-label="Playback speed" class="h-10 cursor-pointer rounded-lg bg-white/10 px-1 text-sm">
+            <option v-for="speed in [0.75, 1, 1.25, 1.5, 1.75, 2]" :key="speed" :value="speed" class="text-black">{{ speed }}×</option>
+          </select>
+          <button :aria-label="state.muted ? 'Unmute' : 'Mute'" @click="state.muted = !state.muted">
+            <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M3 9h4l5-5v16l-5-5H3z" />
+              <path :d="state.muted ? 'M16 9l6 6m0-6-6 6' : 'M15 8q4 4 0 8M18 5q7 7 0 14'" />
+            </svg>
+          </button>
+        </div>
+        <button aria-label="Close player" @click="close"><span aria-hidden="true" class="text-2xl">×</span></button>
       </div>
-
-      <!-- Progress Bar -->
-      <div
-        class="mt-2 h-2 w-full cursor-pointer rounded-full bg-slate-100"
-        @click="handleProgressClick"
-        ref="progressBar"
-      >
-        <div
-          class="h-full rounded-full bg-slate-700"
-          :style="{ width: `${audioStore.progress}%` }"
-        />
-      </div>
-    </div>
-
-    <!-- Hidden Audio Element -->
-    <audio ref="audioElement" class="hidden" />
+    </section>
   </div>
 </template>
 
-<script setup>
-import { ref, onMounted } from 'vue'
-import { useAudioStore } from '~/stores/audio'
-
-const audioStore = useAudioStore()
-const audioElement = ref(null)
-const progressBar = ref(null)
-
-onMounted(() => {
-  if (audioElement.value) {
-    audioStore.setAudioElement(audioElement.value)
-  }
-})
-
-function togglePlayPause() {
-  if (audioStore.isPlaying) {
-    audioStore.pause()
-  } else if (audioStore.currentEpisode) {
-    audioStore.play(audioStore.currentEpisode)
-  }
+<style scoped>
+button { display:grid; place-items:center; width: 2.5rem; height: 2.5rem; font-size:.875rem; cursor:pointer; }
+button:hover { opacity:.85 }
+.player-space { height: var(--player-height); }
+:global(html:has(.player-space)) {
+  --player-height: calc(9.5rem + env(safe-area-inset-bottom));
+  scroll-padding-bottom: var(--player-height);
 }
-
-function handleProgressClick(event) {
-  if (!progressBar.value) return
-
-  const rect = progressBar.value.getBoundingClientRect()
-  const x = event.clientX - rect.left
-  const percentage = (x / rect.width) * 100
-  audioStore.seekToPercentage(percentage)
+@media (min-width:64rem) {
+  :global(html:has(.player-space)) { --player-height: calc(5rem + env(safe-area-inset-bottom)); }
 }
-
-function formatTime(seconds) {
-  if (!seconds || isNaN(seconds)) return '0:00'
-
-  const mins = Math.floor(seconds / 60)
-  const secs = Math.floor(seconds % 60)
-  return `${mins}:${secs.toString().padStart(2, '0')}`
-}
-</script>
+</style>
