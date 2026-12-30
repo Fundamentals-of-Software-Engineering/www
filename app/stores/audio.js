@@ -1,104 +1,109 @@
 import { defineStore } from 'pinia'
-import { ref, computed } from 'vue'
 
 export const useAudioStore = defineStore('audio', () => {
-  // State
-  const currentEpisode = ref(null)
-  const audioElement = ref(null)
-  const isPlaying = ref(false)
-  const currentTime = ref(0)
-  const duration = ref(0)
-  const muted = ref(false)
-
-  // Getters
-  const hasEpisode = computed(() => currentEpisode.value !== null)
-  const progress = computed(() => {
-    if (duration.value === 0) return 0
-    return (currentTime.value / duration.value) * 100
+  const { history, save } = useListeningHistory()
+  const state = reactive({
+    track: null, position: 0, duration: 0,
+    playing: false, failed: false, speed: 1, muted: false,
   })
+  let audio
+  let lastSaved = 0
 
-  // Actions
-  function setAudioElement(element) {
-    if (!element) {
-      return
-    }
-
-    audioElement.value = element
+  function progress(track) {
+    if (state.track?.slug === track.slug) return state.position
+    const time = history.value.find(item => item.id === track.slug)?.seconds ?? 0
+    return time < track.duration ? time : 0
   }
 
-  function play(episode) {
-    if (!audioElement.value || !episode?.audioUrl) {
-      return
-    }
-
-    // If same episode, just resume playback
-    if (currentEpisode.value?.id === episode.id) {
-      audioElement.value.play().catch(() => {
-        // Silently handle autoplay restrictions
-      })
-      return
-    }
-
-    // New episode
-    currentEpisode.value = episode
-    audioElement.value.src = episode.audioUrl
-    audioElement.value.load()
-    audioElement.value.play().catch(() => {
-      // Silently handle autoplay restrictions
-    })
+  function record() {
+    if (!state.track || !audio?.readyState || state.failed) return
+    save(state.track.slug, audio.ended ? 0 : Math.floor(state.position))
+    lastSaved = Date.now()
   }
 
   function pause() {
-    if (audioElement.value) {
-      audioElement.value.pause()
-    }
+    audio?.pause()
+    state.playing = false
   }
 
-  function toggle(episode) {
-    if (currentEpisode.value?.id === episode.id && isPlaying.value) {
-      pause()
-    } else {
-      play(episode)
+  function close() {
+    record()
+    const old = audio
+    audio = undefined
+    if (old) {
+      old.pause()
+      old.removeAttribute('src')
+      old.load()
     }
+    Object.assign(state, { track: null, position: 0, duration: 0, playing: false, failed: false })
   }
 
   function seek(time) {
-    if (audioElement.value) {
-      audioElement.value.currentTime = time
-      currentTime.value = time
+    if (!audio || !Number.isFinite(time)) return
+    state.position = Math.max(0, Math.min(time, state.duration))
+    if (audio.readyState) audio.currentTime = state.position
+  }
+
+  function load(track, start) {
+    close()
+    const { id, slug, shortTitle, duration, audioUrl } = track
+    state.track = { id, slug, shortTitle, duration, audioUrl }
+    state.duration = track.duration
+    const media = new Audio()
+    audio = media
+    seek(start)
+    media.muted = state.muted
+    media.onloadedmetadata = () => {
+      if (media !== audio) return
+      if (Number.isFinite(media.duration)) state.duration = media.duration
+      if (state.position) seek(state.position < state.duration ? state.position : 0)
     }
-  }
-
-  function seekToPercentage(percentage) {
-    if (audioElement.value && duration.value) {
-      const time = (percentage / 100) * duration.value
-      seek(time)
+    media.ontimeupdate = () => {
+      if (media !== audio || !media.readyState) return
+      state.position = media.currentTime
+      if (Date.now() - lastSaved >= 5000) record()
     }
+    media.onseeked = () => { if (media === audio) record() }
+    media.onplay = () => { if (media === audio) state.playing = true }
+    media.addEventListener('playing', () => { if (media === audio) countEvent('podcast-play') }, { once: true })
+    media.onpause = media.onended = () => {
+      if (media !== audio || !media.paused) return
+      state.playing = false
+      if (!media.readyState) return
+      state.position = media.ended ? 0 : media.currentTime
+      record()
+    }
+    media.onerror = () => {
+      if (media !== audio) return
+      state.failed = true
+      state.playing = false
+    }
+    media.src = track.audioUrl
+    media.playbackRate = state.speed
+    return media
   }
 
-  function toggleMute() {
-    muted.value = !muted.value
+  function play(track, start) {
+    let media = audio
+    if (!media || state.track?.slug !== track.slug || state.failed) {
+      media = load(track, start ?? progress(track))
+    } else if (start !== undefined) {
+      seek(start)
+    }
+    state.playing = true
+    media.play().catch(error => {
+      if (media !== audio || error.name === 'AbortError') return
+      state.failed = true
+      state.playing = false
+    })
   }
 
-  return {
-    // State
-    currentEpisode,
-    isPlaying,
-    currentTime,
-    duration,
-    muted,
-
-    // Getters
-    hasEpisode,
-    progress,
-
-    // Actions
-    setAudioElement,
-    play,
-    pause,
-    toggle,
-    seek,
-    seekToPercentage,
-    toggleMute
+  function toggle(track) {
+    if (state.track?.slug === track.slug && state.playing) pause()
+    else play(track)
   }
+
+  watch(() => state.speed, speed => { if (audio) audio.playbackRate = speed })
+  watch(() => state.muted, muted => { if (audio) audio.muted = muted })
+  return { state, toggle, play, pause, seek, close, progress, record }
 })

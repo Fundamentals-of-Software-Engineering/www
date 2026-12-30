@@ -1,3 +1,6 @@
+const isPreview = ['deploy-preview', 'branch-deploy'].includes(process.env.CONTEXT || '')
+const siteUrl = process.env.NUXT_PUBLIC_SITE_URL || 'https://fundamentalsofswe.com'
+
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
@@ -6,6 +9,10 @@ export default defineNuxtConfig({
   modules: ['@nuxtjs/tailwindcss', '@nuxt/fonts', '@pinia/nuxt', '@nuxt/image', '@nuxtjs/sitemap', '@nuxt/content'],
 
   runtimeConfig: {
+    public: {
+      siteUrl,
+      countEvents: process.env.CONTEXT === 'production'
+    },
     transistorApiKey: process.env.TRANSISTOR_API_KEY,
     transistorShowId: process.env.TRANSISTOR_SHOW_ID,
   },
@@ -18,7 +25,8 @@ export default defineNuxtConfig({
     ],
     defaults: {
       weights: [400, 500, 700, 800],
-      fallbacks: {
+      // Avoid blocking Vite on remote font metrics during local development.
+      fallbacks: process.env.NODE_ENV === 'development' ? [] : {
         'sans-serif': ['system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Arial']
       }
     }
@@ -31,6 +39,11 @@ export default defineNuxtConfig({
 
   app: {
     head: {
+      bodyAttrs: { id: 'top' },
+      // Set the palette before the first paint. ThemeSwitch handles subsequent changes.
+      script: [{
+        innerHTML: `try{if(localStorage.getItem('fose:theme')==='dark')document.documentElement.dataset.theme='dark'}catch{}`
+      }],
       title: 'FOSE - Book, Podcast & More',
       meta: [
         { name: 'description', content: 'Explore our book, podcast episodes, and meet the authors behind the content.' },
@@ -38,7 +51,7 @@ export default defineNuxtConfig({
         { charset: 'utf-8' }
       ],
       link: [
-        { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' }
+        { rel: 'icon', type: 'image/svg+xml', href: '/images/fose-mark.svg?v=3' }
       ],
       htmlAttrs: {
         lang: 'en',
@@ -61,11 +74,16 @@ export default defineNuxtConfig({
   },
 
   nitro: {
-    compressPublicAssets: true,
+    experimental: { wasm: true },
+    serverAssets: [
+      { baseName: 'cards', dir: '../node_modules/@expo-google-fonts/lora/700Bold', pattern: '*.ttf' }
+    ],
+    compressPublicAssets: !process.env.NETLIFY && { gzip: true, brotli: false },
     minify: true,
     routeRules: {
       '/**': {
         headers: {
+          ...(isPreview ? { 'X-Robots-Tag': 'noindex, nofollow' } : {}),
           'X-Frame-Options': 'SAMEORIGIN',
           'X-Content-Type-Options': 'nosniff',
           'X-XSS-Protection': '1; mode=block',
@@ -75,7 +93,8 @@ export default defineNuxtConfig({
         }
       },
       // 301 redirects for old episode URLs (update slugs after verifying with Transistor)
-      '/podcast/1': { redirect: { to: '/podcast/hello-fundamentals-of-swe', statusCode: 301 } },
+      '/podcast/1': { redirect: { to: '/podcast/hello-fundamentals', statusCode: 301 } },
+      '/podcast/hello-fundamentals-of-swe': { redirect: { to: '/podcast/hello-fundamentals', statusCode: 301 } },
       '/podcast/2': { redirect: { to: '/podcast/avoiding-burnout', statusCode: 301 } },
       '/podcast/3': { redirect: { to: '/podcast/will-ai-replace-software-developers', statusCode: 301 } },
       // Cache static assets for 1 year
@@ -98,12 +117,12 @@ export default defineNuxtConfig({
   },
 
   site: {
-    url: process.env.NUXT_PUBLIC_SITE_URL || 'https://fundamentalsofswe.com',
+    url: siteUrl,
     name: 'Fundamentals of Software Engineering'
   },
 
   sitemap: {
-    hostname: process.env.NUXT_PUBLIC_SITE_URL || 'https://fundamentalsofswe.com',
+    hostname: siteUrl,
     gzip: true,
     exclude: []
   }

@@ -1,72 +1,28 @@
+<script setup lang="ts">
+import type { NuxtError } from '#app'
+const props = defineProps<{ error: NuxtError }>()
+const missing = props.error.statusCode === 404
+const title = missing ? 'Page not found' : 'Something went wrong'
+useSeoMeta({ title: title + ' | FOSE', robots: 'noindex' })
+</script>
+
 <template>
-  <div class="min-h-screen flex items-center justify-center bg-slate-50 px-4">
-    <div class="max-w-lg w-full text-center">
-      <div class="mb-8">
-        <h1 class="font-display text-9xl font-extrabold text-fish-blue-600">
-          {{ error.statusCode }}
-        </h1>
-        <h2 class="mt-4 font-display text-3xl font-bold text-slate-900">
-          {{ errorTitle }}
-        </h2>
-        <p class="mt-4 text-lg text-slate-600">
-          {{ errorMessage }}
-        </p>
+  <div class="bg-paper text-ink">
+    <MainNavigation />
+    <main id="main-content" tabindex="-1" class="site-width flex min-h-[58vh] flex-col justify-center py-16">
+      <p class="kicker">Error {{ error.statusCode }}</p>
+      <h1 class="editorial mt-6 text-5xl sm:text-7xl">{{ title }}<span class="text-tangerine">.</span></h1>
+      <p class="mt-5 text-xl">{{ missing ? 'Check the address or start with one of these pages.' : 'Please try loading this page again.' }}</p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a href="/" class="action-link action-primary">Back home →</a>
+        <template v-if="missing">
+          <a href="/book#chapters" class="action-link">Chapter guide</a>
+          <a href="/podcast" class="action-link">Podcast</a>
+          <a href="/resources" class="action-link">Resources</a>
+        </template>
+        <button v-else class="action-link" type="button" @click="reloadNuxtApp({ force: true })">Try again</button>
       </div>
-
-      <div class="flex flex-col sm:flex-row gap-4 justify-center">
-        <NuxtLink
-          to="/"
-          class="inline-flex justify-center items-center rounded-md bg-fish-blue-600 px-6 py-3 text-base font-semibold text-white shadow-sm hover:bg-fish-blue-500 transition-colors"
-        >
-          Go to Homepage
-        </NuxtLink>
-        <button
-          @click="handleError"
-          class="inline-flex justify-center items-center rounded-md border border-slate-300 bg-white px-6 py-3 text-base font-semibold text-slate-700 shadow-sm hover:bg-slate-50 transition-colors"
-        >
-          Try Again
-        </button>
-      </div>
-
-      <div class="mt-12">
-        <p class="text-sm text-slate-500">
-          Need help? <NuxtLink to="/authors" class="text-fish-blue-600 hover:text-fish-blue-500">Contact us</NuxtLink>
-        </p>
-      </div>
-    </div>
+    </main>
+    <Footer />
   </div>
 </template>
-
-<script setup>
-const props = defineProps({
-  error: Object
-})
-
-const errorTitle = computed(() => {
-  switch (props.error.statusCode) {
-    case 404:
-      return 'Page Not Found'
-    case 500:
-      return 'Server Error'
-    default:
-      return 'An Error Occurred'
-  }
-})
-
-const errorMessage = computed(() => {
-  switch (props.error.statusCode) {
-    case 404:
-      return "Sorry, we couldn't find the page you're looking for. It might have been moved or deleted."
-    case 500:
-      return "Sorry, something went wrong on our end. We're working to fix it."
-    default:
-      return props.error.message || 'An unexpected error occurred. Please try again.'
-  }
-})
-
-const handleError = () => clearError({ redirect: '/' })
-
-useHead({
-  title: `${props.error.statusCode} - ${errorTitle.value}`
-})
-</script>

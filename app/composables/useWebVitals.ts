@@ -1,20 +1,12 @@
 export const useWebVitals = () => {
   if (process.client) {
-    // Only run in production or when explicitly enabled
-    const shouldTrack = process.env.NODE_ENV === 'production' || window.location.search.includes('trackVitals=true')
+    const shouldTrack = new URLSearchParams(location.search).has('trackVitals', 'true')
 
     if (!shouldTrack) return
 
     // Web Vitals tracking
     const reportMetric = (metric: any) => {
-      // Log to console in development
-      if (process.env.NODE_ENV !== 'production') {
-        console.log('[Web Vitals]', metric.name, metric.value, metric.rating)
-      }
-
-      // In production, you would send this to your analytics service:
-      // Example: window.gtag?.('event', metric.name, { value: metric.value, metric_rating: metric.rating })
-      // Example: fetch('/api/analytics', { method: 'POST', body: JSON.stringify(metric) })
+      console.info('[Web Vitals]', metric.name, metric.value, metric.rating)
     }
 
     // Cumulative Layout Shift (CLS)
@@ -53,7 +45,7 @@ export const useWebVitals = () => {
       const observer = new PerformanceObserver((list) => {
         const entries = list.getEntries()
         const lastEntry = entries[entries.length - 1]
-        lcpValue = lastEntry.startTime
+        if (lastEntry) lcpValue = lastEntry.startTime
       })
 
       observer.observe({ type: 'largest-contentful-paint', buffered: true })

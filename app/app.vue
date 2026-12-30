@@ -7,32 +7,16 @@
 </template>
 
 <script setup>
-// Initialize Web Vitals monitoring
+const route = useRoute()
+const site = useRuntimeConfig().public.siteUrl
+const card = computed(() => site + '/share' + (route.path.replace(/\/$/, '') || '/home') + '.png')
+useSeoMeta({
+  ogImage: card, ogImageWidth: 1200, ogImageHeight: 630, ogImageType: 'image/png',
+  twitterCard: 'summary_large_image', twitterImage: card
+})
+useHead({ link: [{ rel: 'alternate', type: 'application/rss+xml', title: 'FOSE Blog', href: site + '/blog/rss.xml' }] })
+
 onMounted(() => {
   useWebVitals()
-})
-
-useHead({
-  link: [
-    // Preconnect to font providers for faster font loading
-    {
-      rel: 'preconnect',
-      href: 'https://cdn.fontshare.com',
-      crossorigin: 'anonymous'
-    },
-    {
-      rel: 'preconnect',
-      href: 'https://api.fontshare.com',
-      crossorigin: 'anonymous'
-    },
-    {
-      rel: 'dns-prefetch',
-      href: 'https://fonts.googleapis.com'
-    },
-    {
-      rel: 'stylesheet',
-      href: 'https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@800,500,700&f[]=satoshi@700,500,400&display=swap'
-    }
-  ]
 })
 </script>

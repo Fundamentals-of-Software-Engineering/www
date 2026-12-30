@@ -3,7 +3,10 @@ export const authors = [
     slug: 'nathaniel-schutta',
     name: 'Nathaniel Schutta',
     role: 'Architect & Author',
-    bio: "is a software architect and Java Champion focused on cloud computing, developer happiness and building usable applications. A proponent of polyglot programming, Nate has written multiple books, appeared in countless videos and many podcasts. He’s also a seasoned speaker who regularly presents at worldwide conferences, meetups, universities, and user groups. In addition to his day job, Nate is an adjunct professor at the University of Minnesota, where he teaches students to embrace (and evaluate) technical change. Driven to rid the world of bad presentations, he coauthored the book Presentation Patterns with Neal Ford and Matthew McCullough, and he also published Thinking Architecturally and Responsible Microservices available from O’Reilly. His latest book, Fundamentals of Software Engineering, is now available.",
+    bio: [
+      'Nate is a software architect and Java Champion focused on cloud computing, developer happiness, and usability. As an adjunct professor at the University of Minnesota, he teaches students how to evaluate new technology.',
+      'A frequent conference speaker, Nate coauthored Presentation Patterns with Neal Ford and Matthew McCullough. He also wrote Thinking Architecturally and Responsible Microservices.'
+    ],
     image: '/images/avatars/nateschutta.jpg',
     twitter: 'https://twitter.com/ntschutta',
     bluesky: 'https://bsky.app/profile/nts.bsky.social',
@@ -21,7 +24,10 @@ export const authors = [
     slug: 'dan-vega',
     name: 'Dan Vega',
     role: 'Developer Advocate & Author',
-    bio: "A Spring Developer Advocate at Broadcom and Java Champion, has over 20 years of software development experience. A passionate problem-solver, he actively shares knowledge as a blogger, YouTuber, course creator, and speaker, inspiring fellow developers through continuous learning.",
+    bio: [
+      'Dan is a Spring Developer Advocate at Broadcom and a Java Champion. A self-taught programmer, he spent evenings studying Java while working at a San Francisco startup. More than two decades later, he still shares what he learns as he writes software.',
+      'The people who helped Dan get started inspired him to teach. He now reaches developers through his blog, YouTube videos, courses, and talks at conferences and user groups.'
+    ],
     image: '/images/avatars/danvega.png',
     twitter: 'https://twitter.com/therealdanvega',
     bluesky: 'https://bsky.app/profile/danvega.dev',

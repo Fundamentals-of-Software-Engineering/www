@@ -11,3 +11,122 @@
     font-family: 'Cabinet Grotesk', sans-serif;
   }
 }
+
+@layer components {
+  .site-width {
+    width: min(88%, 75rem);
+    margin-inline: auto;
+  }
+
+  .ink-grid {
+    background-image: linear-gradient(90deg, #102e37 20%, transparent),
+      linear-gradient(#9cdaca10 1px, transparent 1px), linear-gradient(90deg, #9cdaca10 1px, transparent 1px);
+    background-size: auto, 32px 32px, 32px 32px;
+  }
+
+  .editorial {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-weight: bold;
+    line-height: 1;
+    letter-spacing: -.035em;
+  }
+
+  .kicker {
+    @apply flex items-center gap-3 font-mono text-xs font-bold uppercase tracking-[0.14em] text-tide;
+  }
+
+  .kicker::before {
+    content: '';
+    @apply h-0.5 w-8 bg-tangerine;
+  }
+
+  .action-link {
+    @apply inline-flex min-h-12 items-center justify-center gap-2.5 rounded-lg border border-tide px-5 py-3 font-bold text-tide transition-colors hover:bg-tide/10;
+  }
+
+  .action-primary {
+    @apply bg-tide text-white hover:bg-ink;
+  }
+}
+
+/* Keep the first paint readable. The final frame is the normal page layout. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  :root {
+    --entrance-ease: cubic-bezier(.16, 1, .3, 1);
+  }
+
+  .intro-sequence > * {
+    animation: intro-rise 520ms var(--entrance-ease) backwards;
+    animation-delay: calc(var(--intro-start, 0ms) + var(--step, 0) * 70ms);
+  }
+
+  .intro-sequence > :nth-child(2) { --step: 1; }
+  .intro-sequence > :nth-child(3) { --step: 2; }
+  .intro-sequence > :nth-child(4) { --step: 3; }
+  .intro-sequence > :nth-child(n+5) { --step: 4; }
+
+  .intro-feature {
+    animation: intro-land 640ms var(--entrance-ease) 160ms backwards;
+  }
+
+  @keyframes intro-rise {
+    from { translate: 0 14px; opacity: .58; }
+  }
+
+  @keyframes intro-land {
+    from { translate: 0 24px; scale: .97; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+}
+
+/* Ink panels retain their palette in both themes. */
+:root, .bg-ink {
+  --ink: 16 46 55;
+  --paper: 251 248 239;
+  --tide: 7 105 99;
+}
+
+:root[data-theme="dark"], [data-theme="dark"] .theme-surface {
+  color-scheme: dark;
+  --ink: 236 242 236;
+  --paper: 10 29 35;
+  --tide: 131 219 201;
+}
+
+body {
+  background-color: rgb(var(--paper));
+  color: rgb(var(--ink));
+}
+
+:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
+main[tabindex="-1"] { scroll-margin-top: 5rem; outline: none; }
+:where(a, button, select, input, summary) { scroll-margin-block: 6rem 9rem; }
+
+[data-theme="dark"] .action-primary,
+[data-theme="dark"] .bg-tide.text-white,
+[data-theme="dark"] [aria-pressed="true"].aria-pressed\:bg-tide {
+  color: #0a1d23;
+}
+[data-theme="dark"] .drawing circle { fill: #173e46; }
+[data-theme="dark"] .drawing svg :is(path, g) { stroke: #8fd9ca; }
+[data-theme="dark"] :is(.bg-white, .bg-slate-100, .bg-white\/40, .bg-white\/60) {
+  background-color: #13353e;
+}
+[data-theme="dark"] :is(.text-slate-900, .text-slate-800) { color: #f3f4ed; }
+[data-theme="dark"] :is(.text-slate-700, .text-slate-600, .text-slate-500, .text-slate-400) { color: #cadada; }
+[data-theme="dark"] .bg-amber-50 { background-color: #3d3324; }
+[data-theme="dark"] :is(.text-amber-900, .text-amber-800, .text-amber-600) { color: #ffda9d; }
+[data-theme="dark"] .prose {
+  --tw-prose-body: #d2e2df;
+  --tw-prose-headings: #fbf8ef;
+  --tw-prose-links: #83dbc9;
+  --tw-prose-bold: #fbf8ef;
+  --tw-prose-quotes: #d2e2df;
+  --tw-prose-code: #fbf8ef;
+  --tw-prose-bullets: #83dbc9;
+  --tw-prose-counters: #98bcb6;
+  --tw-prose-hr: #385860;
+}
