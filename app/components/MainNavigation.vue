@@ -26,16 +26,16 @@
       <nav
         id="main-nav"
         aria-label="Main"
-        class="items-center md:contents max-md:absolute max-md:inset-x-0 max-md:top-full max-md:border-y max-md:border-ink/15 max-md:bg-paper max-md:px-6 max-md:py-4 max-md:shadow-lg"
+        class="items-center md:contents max-md:absolute max-md:inset-x-0 max-md:top-full max-md:max-h-[calc(100dvh-100%)] max-md:overflow-y-auto max-md:border-y max-md:border-ink/15 max-md:bg-paper max-md:px-6 max-md:py-4 max-md:shadow-lg"
         :class="{ hidden: !open }"
       >
-        <div class="flex flex-col font-bold md:flex-row md:gap-4 lg:gap-5 xl:gap-8">
+        <div class="flex flex-col font-bold md:flex-row md:gap-4 md:max-[840px]:text-sm lg:gap-5 xl:gap-8">
           <NuxtLink
             v-for="item in navigation"
             :key="item.href"
             :to="item.href"
             class="py-2 transition-colors hover:text-tide"
-            :class="{ 'text-tide underline decoration-2 underline-offset-8': route.path.startsWith(item.href) || (item.href === '/speaking' && route.path.startsWith('/workshops')) }"
+            :class="{ 'text-tide underline decoration-2 underline-offset-8': isActive(item.href) }"
             @click="open = false"
           >
             {{ item.name }}
@@ -58,7 +58,14 @@ function closeMenu() {
   toggle.value.focus()
 }
 
+function isActive(href) {
+  if (href === '/') return route.path === '/'
+  if (href === '/speaking' && route.path.startsWith('/workshops')) return true
+  return route.path === href || route.path.startsWith(href + '/')
+}
+
 const navigation = [
+  { name: 'Home', href: '/' },
   { name: 'Book', href: '/book' },
   { name: 'Podcast', href: '/podcast' },
   { name: 'Speaking', href: '/speaking' },
